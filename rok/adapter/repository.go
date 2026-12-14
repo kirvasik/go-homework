@@ -59,3 +59,81 @@ func (r *MovieRepository) GetMaxID(ctx context.Context) (int, error) {
 	err := r.pool.QueryRow(ctx, `SELECT COALESCE(MAX(id), 0) FROM movies`).Scan(&maxID)
 	return maxID, err
 }
+func (r *MovieRepository) GetAllMovies(
+	ctx context.Context,
+) ([]domain.Movie, error) {
+	rows, err := r.pool.Query(ctx, `
+		SELECT id, title, year, director
+		FROM movies
+	`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	movies := make([]domain.Movie, 0)
+
+	for rows.Next() {
+		var m domain.Movie
+
+		err := rows.Scan(
+			&m.ID,
+			&m.Title,
+			&m.Year,
+			&m.Director,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		movies = append(movies, m)
+	}
+
+	return movies, rows.Err()
+}
+
+func (r *MovieRepository) GetMoviesByIDs(
+	ctx context.Context,
+	ids []int,
+) ([]domain.Movie, error) {
+	movies := make([]domain.Movie, 0)
+
+	if len(ids) == 0 {
+		return movies, nil
+	}
+
+	dbIDs := make([]int64, len(ids))
+	for i, id := range ids {
+		dbIDs[i] = int64(id)
+	}
+
+	rows, err := r.pool.Query(ctx, `
+		SELECT id, title, year, director
+		FROM movies
+		WHERE id = ANY($1::bigint[])
+		ORDER BY id
+	`, dbIDs)
+
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var m domain.Movie
+
+		err := rows.Scan(
+			&m.ID,
+			&m.Title,
+			&m.Year,
+			&m.Director,
+		)
+		if err != nil {
+			return nil, err
+		}
+
+		movies = append(movies, m)
+	}
+
+	return movies, rows.Err()
+}

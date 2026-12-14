@@ -76,7 +76,60 @@
           }
         }
       }
+    },
+  "/search": {
+  "get": {
+    "summary": "Поиск фильмов",
+    "description": "Поиск по словам из названия и режиссёра через Redis",
+    "parameters": [
+      {
+        "name": "q",
+        "in": "query",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": "Solaris"
+      }
+    ],
+    "responses": {
+      "200": {
+        "description": "Найденные фильмы",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/Movie"
+              }
+            }
+          }
+        }
+      },
+      "400": {
+        "description": "Пустой поисковый запрос",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      },
+      "500": {
+        "description": "Внутренняя ошибка сервера",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorResponse"
+            }
+          }
+        }
+      }
     }
+  }
+}
   },
   "components": {
     "schemas": {

@@ -24,12 +24,8 @@ func SyncMovies(ctx context.Context, client *adapter.MovieClient, repo *adapter.
 		return err
 	}
 
-	limit := startID + 20
-	if limit > lastID {
-		limit = lastID
-	}
-
-	for id := startID + 1; id <= limit; id++ {
+	
+	for id := startID + 1; id <= lastID; id++{
 		log.Printf("SYNC: скачиваю id=%d", id)
 		m, err := client.GetMovie(ctx, id)
 		if err != nil {

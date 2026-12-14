@@ -49,6 +49,7 @@ func NewHTTP(uc usecase.MovieUseCase) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /load-movies", h.loadMovies)
 	mux.HandleFunc("GET /last-movie", h.getLastMovie)
+	mux.HandleFunc("GET /search", h.searchMovies)
 	mux.HandleFunc("GET /swagger/", func(w http.ResponseWriter, r *http.Request) {
 		data, err := staticFS.ReadFile("swagger.html")
 		if err != nil {

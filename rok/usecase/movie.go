@@ -14,12 +14,17 @@ const defaultWorkers = 10
 
 type movieUseCase struct {
 	repo    MovieRepository
+	search  SearchStorage
 	workers int
 }
 
-func NewMovieUseCase(repo MovieRepository) MovieUseCase {
+func NewMovieUseCase(
+	repo MovieRepository,
+	search SearchStorage,
+) MovieUseCase {
 	return &movieUseCase{
 		repo:    repo,
+		search:  search,
 		workers: defaultWorkers,
 	}
 }
